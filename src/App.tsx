@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, Check, ChevronLeft, ChevronRight, CirclePlus, ClipboardList, Clock3, Filter, MapPin, Menu, Plus, Search, Settings2, Snowflake, Users, X } from 'lucide-react'
 import type { AppData, Job, JobStatus } from './types'
-import { loadData, saveData } from './storage'
+import { loadCloudData, loadData, saveData } from './storage'
 
 type Tab = 'orders' | 'calendar' | 'team'
 const statusLabels: Record<JobStatus, string> = { new: 'Новая', progress: 'В работе', done: 'Выполнена', cancelled: 'Отменена' }
@@ -14,6 +14,12 @@ declare global { interface Window { Telegram?: { WebApp?: { ready: () => void; e
 
 export default function App() {
   const [data, setData] = useState<AppData>(() => loadData())
+  const changedRef = useRef(false)
+  useEffect(() => {
+    let alive = true
+    loadCloudData().then(remote => { if (alive && remote && !changedRef.current) setData(remote) })
+    return () => { alive = false }
+  }, [])
   const [tab, setTab] = useState<Tab>('orders')
   const [modal, setModal] = useState(false)
   const [editing, setEditing] = useState<Job | null>(null)
@@ -27,7 +33,7 @@ export default function App() {
   const [showGroupEdit, setShowGroupEdit] = useState(false)
   const [showCategories, setShowCategories] = useState(false)
 
-  const update = (next: AppData) => { setData(next); saveData(next) }
+  const update = (next: AppData) => { changedRef.current = true; setData(next); saveData(next) }
   const openNew = () => { setEditing(null); setForm(blankForm()); setModal(true) }
   const openEdit = (job: Job) => {
     setEditing(job); setForm({ name: job.name, phone: job.phone, address: job.address, price: String(job.price), category: job.category, date: job.date, deadline: job.deadline, note: job.note, assignee: job.assignee }); setModal(true)
