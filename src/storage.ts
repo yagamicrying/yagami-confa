@@ -35,6 +35,16 @@ function migrate(raw: string | null): AppData | null {
 }
 
 const cloud = () => window.Telegram?.WebApp?.CloudStorage
+const syncUrl = () => import.meta.env.VITE_CONFA_API_URL ? import.meta.env.VITE_CONFA_API_URL.replace(/\/$/, '') + '/api/sync' : ''
+async function remote(method: 'GET' | 'POST', data?: AppData): Promise<AppData | null> {
+  const url = syncUrl()
+  const initData = window.Telegram?.WebApp?.initData
+  if (!url || !initData) return null
+  const response = await fetch(url, { method, headers: { 'x-telegram-init-data': initData, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, body: method === 'POST' ? JSON.stringify(data) : undefined })
+  if (!response.ok) throw new Error('CONFA API error: ' + response.status)
+  const result = await response.json() as { data?: unknown }
+  return method === 'GET' ? migrate(JSON.stringify(result.data)) : null
+}
 const getItem = (key: string) => new Promise<string | null>(resolve => {
   cloud()?.getItem(key, (error, value) => resolve(error || !value ? null : value))
 })
