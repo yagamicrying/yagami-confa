@@ -2,7 +2,9 @@ import type { AppData, Workspace } from './types'
 
 const KEY = 'confa-data-v1'
 const CHUNK_SIZE = 3500
-const today = new Date().toISOString().slice(0, 10)
+const now = new Date()
+const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
+let cloudWriteQueue: Promise<void> = Promise.resolve()
 const telegramUser = () => {
   const user = window.Telegram?.WebApp?.initDataUnsafe?.user
   return user?.username ? '@' + user.username : user?.first_name || 'Мой профиль'
@@ -63,10 +65,14 @@ export function saveData(data: AppData) {
   const serialized = JSON.stringify(data)
   try { localStorage.setItem(KEY, serialized) } catch { /* local storage may be unavailable */ }
   if (!cloud()) return
-  const chunks = serialized.match(new RegExp('[\\s\\S]{1,' + CHUNK_SIZE + '}', 'g')) ?? ['']
-  void (async () => {
-    for (let i = 0; i < chunks.length; i++) if (!await setItem(KEY + '-' + i, chunks[i])) return
+
+  // Serialize writes so rapid edits cannot finish out of order and overwrite newer data.
+  cloudWriteQueue = cloudWriteQueue.then(async () => {
+    const chunks = serialized.match(new RegExp('[\\\\s\\\\S]{1,' + CHUNK_SIZE + '}', 'g')) ?? ['']
+    for (let i = 0; i < chunks.length; i++) {
+      if (!await setItem(KEY + '-' + i, chunks[i])) return
+    }
     await setItem(KEY + '-meta', String(chunks.length))
     await setItem(KEY, '')
-  })()
+  }).catch(() => undefined)
 }
