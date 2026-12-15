@@ -190,3 +190,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 @media(max-width:380px){.page{padding-right:11px;padding-left:11px}.stats-grid{grid-template-columns:1fr 1fr}.stat-card:last-child{grid-column:span 2}.finance-title{align-items:flex-start;flex-direction:column}.finance-title .secondary-btn{align-self:flex-start}.calendar-grid{gap:2px}.day-cell{height:36px}.calendar-head{gap:7px}.order-card{gap:6px;padding:9px 7px}.order-date{width:30px}.order-side{min-width:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.expense-history-toggle{margin-top:9px;padding:0;border:0;background:transparent;color:#1684cd;font-size:9px;font-weight:650}
+.expense-history-toggle:hover{text-decoration:underline}
