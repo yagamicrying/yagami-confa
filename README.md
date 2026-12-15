@@ -14,6 +14,11 @@ npm run dev
 npm run build
 ```
 
+## Brand assets
+- `public/confa-mark.svg` — avatar / application icon.
+- `public/confa-banner.svg` — horizontal CONFA banner.
+- Interface uses the brand's electric blue mark with a graphite and marble-white application surface.
+
 ## Current functionality
 - Create and edit customer orders, set statuses, assignees, dates, and service categories.
 - Calendar with order markers and work/off-day markers.
