@@ -25,7 +25,7 @@ const telegramUser = () => {
 }
 const blankForm = (assignee = telegramUser()) => ({ name: '', phone: '', address: '', price: '', category: 'Уборка снега', date: iso(new Date()), deadline: '', note: '', assignee })
 
-declare global { interface Window { Telegram?: { WebApp?: { ready: () => void; expand: () => void; initDataUnsafe?: { user?: { id?: number; username?: string; first_name?: string; last_name?: string } }; CloudStorage?: { getItem: (key: string, callback: (error: Error | null, value: string) => void) => void; setItem: (key: string, value: string, callback?: (error: Error | null, stored: boolean) => void) => void } } } } }
+declare global { interface Window { Telegram?: { WebApp?: { ready: () => void; expand: () => void; initData?: string; initDataUnsafe?: { user?: { id?: number; username?: string; first_name?: string; last_name?: string } }; CloudStorage?: { getItem: (key: string, callback: (error: Error | null, value: string) => void) => void; setItem: (key: string, value: string, callback?: (error: Error | null, stored: boolean) => void) => void } } } } }
 
 export default function App() {
   const [data, setData] = useState<AppData>(() => loadData())

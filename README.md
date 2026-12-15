@@ -1,37 +1,39 @@
 # CONFA
 
-CONFA — Telegram Mini App for managing service orders, crew workspaces, calendar days, and operating expenses.
+CONFA — Telegram Mini App for managing customer orders and crew work.
 
-## Stack
-- React + TypeScript + Vite
-- Telegram Web Apps bridge and Telegram CloudStorage
-- Supabase schema starter in `supabase/schema.sql`
+## Telegram bot (plain chat, no Mini App)
+
+The bot provides two actions directly in Telegram:
+- **➕ Создать заявку** — asks for client name, address, price and an optional note.
+- **📋 Активные заявки** — lists open jobs with a **✅ Закрыть заявку** button.
+
+The bot and Mini App use the same per-Telegram-user data record in Cloudflare KV. The Worker exposes:
+- `POST /telegram/webhook` — Telegram bot updates.
+- `GET/POST /api/sync` — Mini App shared data API, authenticated by Telegram Web App `initData`.
+
+## Cloudflare setup (one time)
+
+1. Create a KV namespace in Cloudflare Workers & Pages → KV, for example `CONFA_DATA`.
+2. Copy its namespace ID into `wrangler.toml`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
+3. In Worker settings → Variables and Secrets, add these **secrets**:
+   - `TELEGRAM_BOT_TOKEN` — the bot token from BotFather.
+   - `TELEGRAM_WEBHOOK_SECRET` — a random secret string (at least 32 characters).
+4. Set the Mini App build variable `VITE_CONFA_API_URL` to the Worker origin, e.g. `https://yagami-confa.<your-subdomain>.workers.dev`.
+5. Deploy the Worker.
+6. Register the webhook once by calling Telegram's `setWebhook` method with:
+   - URL: `https://<your-worker-domain>/telegram/webhook`
+   - `secret_token`: the exact value of `TELEGRAM_WEBHOOK_SECRET`
+   - `allowed_updates`: `["message","callback_query"]`
+
+Do not put the bot token in source files or commit it to GitHub. If a token has been pasted into a chat or committed, revoke it with BotFather and use a fresh one.
 
 ## Development
+
 ```bash
 npm install
 npm run dev
 npm run build
 ```
 
-## Brand assets
-- `public/confa-mark.svg` — avatar / application icon.
-- `public/confa-banner.svg` — horizontal CONFA banner.
-- Interface uses the brand's electric blue mark with a graphite and marble-white application surface.
-
-## Current functionality
-- Create and edit customer orders, set statuses, assignees, dates, and service categories.
-- Calendar with order markers and work/off-day markers.
-- Multiple locally managed crews; create, switch, and delete workspaces.
-- Track crew expenses such as transport, fuel, and materials. Net revenue is calculated as completed-order revenue minus recorded expenses.
-- Telegram profile name is used as the current local assignee.
-- Data is stored in Telegram CloudStorage when opened inside Telegram, with localStorage as a fallback.
-
-## Important: team collaboration
-Telegram CloudStorage is private to each Telegram user. It does not share orders or crew membership with another account. The current crew switcher and expense ledger are therefore personal/local workspaces, not live multi-user teams. The SQL schema includes the starting tables for expenses and invitation tokens, but a trusted server-side Telegram initData verification flow, Supabase Auth mapping, membership policies, and invite redemption endpoint still need to be deployed before real invitations and cross-device shared access can work. Do not expose a Supabase service-role key in the frontend.
-
-## Telegram setup
-1. Create a bot with BotFather.
-2. Host the app over HTTPS.
-3. Set the Mini App URL in BotFather.
-4. Configure Supabase and implement/deploy the trusted Telegram authentication bridge before enabling shared customer data.
+The Mini App keeps Telegram CloudStorage/localStorage as fallback when it is opened outside the configured Telegram/Cloudflare shared-data flow.
