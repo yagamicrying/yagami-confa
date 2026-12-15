@@ -5,6 +5,7 @@ const CHUNK_SIZE = 3500
 const now = new Date()
 const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
 let cloudWriteQueue: Promise<void> = Promise.resolve()
+let remoteWriteQueue: Promise<void> = Promise.resolve()
 const telegramUser = () => {
   const user = window.Telegram?.WebApp?.initDataUnsafe?.user
   return user?.username ? '@' + user.username : user?.first_name || 'Мой профиль'
@@ -14,7 +15,6 @@ const initial = (): AppData => {
   const workspace = defaultWorkspace()
   return { jobs: [], expenses: [], categories: ['Уборка снега', 'Очистка крыши', 'Уборка территории', 'Другое'], workDays: [today], offDays: [], workspace, workspaces: [workspace] }
 }
-
 function migrate(raw: string | null): AppData | null {
   if (!raw) return null
   try {
@@ -27,52 +27,55 @@ function migrate(raw: string | null): AppData | null {
     const workspace = { ...oldWorkspace, members: members.length ? members : [self] }
     const workspaces = parsed.workspaces?.length ? parsed.workspaces.map(w => { const clean = (w.members ?? []).filter(m => m !== 'Друг' && m !== 'Вы'); return { ...w, members: clean.length ? clean : [self] } }) : [workspace]
     const active = workspaces.find(w => w.id === workspace.id) ?? workspace
-    return {
-      ...defaults, ...parsed, workspace: active, workspaces: workspaces.some(w => w.id === active.id) ? workspaces : [active, ...workspaces],
-      expenses: parsed.expenses ?? [], jobs: (parsed.jobs ?? []).map(j => ({ ...j, workspaceId: j.workspaceId ?? active.id })),
-    }
+    return { ...defaults, ...parsed, workspace: active, workspaces: workspaces.some(w => w.id === active.id) ? workspaces : [active, ...workspaces],
+      expenses: parsed.expenses ?? [], jobs: (parsed.jobs ?? []).map(j => ({ ...j, workspaceId: j.workspaceId ?? active.id })) }
   } catch { return null }
 }
-
 const cloud = () => window.Telegram?.WebApp?.CloudStorage
-const getItem = (key: string) => new Promise<string | null>(resolve => {
-  cloud()?.getItem(key, (error, value) => resolve(error || !value ? null : value))
-})
-const setItem = (key: string, value: string) => new Promise<boolean>(resolve => {
-  cloud()?.setItem(key, value, (error, stored) => resolve(!error && stored !== false))
-})
-
+const getItem = (key: string) => new Promise<string | null>(resolve => cloud()?.getItem(key, (error, value) => resolve(error || !value ? null : value)))
+const setItem = (key: string, value: string) => new Promise<boolean>(resolve => cloud()?.setItem(key, value, (error, stored) => resolve(!error && stored !== false)))
+const syncUrl = () => import.meta.env.VITE_SUPABASE_URL ? import.meta.env.VITE_SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/confa-sync' : ''
+async function remote(method: 'GET'|'POST', data?: AppData): Promise<AppData|null> {
+  const url = syncUrl(), initData = window.Telegram?.WebApp?.initData
+  if (!url || !initData) return null
+  const response = await fetch(url, { method, headers: { 'x-telegram-init-data': initData, ...(method==='POST'?{'content-type':'application/json'}:{}) }, body: method==='POST'?JSON.stringify(data):undefined })
+  if (!response.ok) throw new Error('CONFA sync failed: '+response.status)
+  const result = await response.json()
+  return migrate(JSON.stringify(result.data))
+}
 export function loadData(): AppData {
   try { return migrate(localStorage.getItem(KEY)) ?? initial() } catch { return initial() }
 }
-
-export async function loadCloudData(): Promise<AppData | null> {
+export async function loadCloudData(): Promise<AppData|null> {
+  const local = (()=>{try{return migrate(localStorage.getItem(KEY))}catch{return null}})()
+  try {
+    const shared = await remote('GET')
+    if (shared) {
+      const hasShared = shared.jobs.length || shared.expenses.length || shared.workDays.length || shared.offDays.length
+      if (hasShared) return shared
+      if (local && (local.jobs.length || local.expenses.length || local.workDays.length || local.offDays.length)) {
+        await remote('POST', local)
+        return local
+      }
+      return shared
+    }
+  } catch { /* local/CloudStorage fallback remains available while backend is offline */ }
   if (!cloud()) return null
   const legacy = migrate(await getItem(KEY))
   if (legacy) return legacy
   const count = Number(await getItem(KEY + '-meta'))
   if (!Number.isInteger(count) || count < 1 || count > 1000) return null
-  const chunks: string[] = []
-  for (let i = 0; i < count; i++) {
-    const chunk = await getItem(KEY + '-' + i)
-    if (chunk === null) return null
-    chunks.push(chunk)
-  }
+  const chunks:string[]=[]
+  for(let i=0;i<count;i++){const chunk=await getItem(KEY+'-'+i);if(chunk===null)return null;chunks.push(chunk)}
   return migrate(chunks.join(''))
 }
-
 export function saveData(data: AppData) {
-  const serialized = JSON.stringify(data)
-  try { localStorage.setItem(KEY, serialized) } catch { /* local storage may be unavailable */ }
-  if (!cloud()) return
-
-  // Serialize writes so rapid edits cannot finish out of order and overwrite newer data.
-  cloudWriteQueue = cloudWriteQueue.then(async () => {
-    const chunks = serialized.match(new RegExp('[\\\\s\\\\S]{1,' + CHUNK_SIZE + '}', 'g')) ?? ['']
-    for (let i = 0; i < chunks.length; i++) {
-      if (!await setItem(KEY + '-' + i, chunks[i])) return
-    }
-    await setItem(KEY + '-meta', String(chunks.length))
-    await setItem(KEY, '')
-  }).catch(() => undefined)
+  const serialized=JSON.stringify(data)
+  try{localStorage.setItem(KEY,serialized)}catch{/* storage unavailable */}
+  if(cloud()) cloudWriteQueue=cloudWriteQueue.then(async()=>{
+    const chunks=serialized.match(new RegExp('[\\\\s\\\\S]{1,'+CHUNK_SIZE+'}','g'))??['']
+    for(let i=0;i<chunks.length;i++){if(!await setItem(KEY+'-'+i,chunks[i]))return}
+    await setItem(KEY+'-meta',String(chunks.length));await setItem(KEY,'')
+  }).catch(()=>undefined)
+  if(syncUrl()&&window.Telegram?.WebApp?.initData) remoteWriteQueue=remoteWriteQueue.then(async()=>{try{await remote('POST',data)}catch(error){console.error(error)}}).catch(()=>undefined)
 }
