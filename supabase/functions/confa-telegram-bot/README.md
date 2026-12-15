@@ -27,7 +27,7 @@ Rotate any bot token that has been pasted into a chat, issue, commit, or other s
 2. Install Supabase CLI and link the project: `supabase link --project-ref YOUR_PROJECT_REF`.
 3. Deploy: `supabase functions deploy confa-telegram-bot --no-verify-jwt`.
 4. Set the secrets above.
-5. Register the webhook (replace values; do not commit this URL or token):
+5. Set \`VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co\` in the Mini App build environment and rebuild/redeploy the Mini App.\n6. Register the webhook (replace values; do not commit this URL or token):
 ```sh
 curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d "url=$SUPABASE_URL/functions/v1/confa-telegram-bot" \
