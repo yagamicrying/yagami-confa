@@ -45,8 +45,8 @@ export default function App() {
 
   const update = (next: AppData) => { changedRef.current = true; setData(next); saveData(next) }
   const currentUser = telegramUser()
-  const teamJobs = data.jobs.filter(j => (j.workspaceId ?? data.workspace.id) === data.workspace.id)
-  const teamExpenses = (data.expenses ?? []).filter(e => e.workspaceId === data.workspace.id)
+  const teamJobs = useMemo(() => data.jobs.filter(j => (j.workspaceId ?? data.workspace.id) === data.workspace.id), [data.jobs, data.workspace.id])
+  const teamExpenses = useMemo(() => (data.expenses ?? []).filter(e => e.workspaceId === data.workspace.id), [data.expenses, data.workspace.id])
   const active = teamJobs.filter(j => j.status === 'new' || j.status === 'progress')
   const completed = teamJobs.filter(j => j.status === 'done')
   const gross = completed.reduce((sum, job) => sum + job.price, 0)
@@ -71,7 +71,7 @@ export default function App() {
   const offset = (monthStart.getDay() + 6) % 7
   const daysCount = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const calendarCells = [...Array(offset).fill(null), ...Array.from({ length: daysCount }, (_, i) => iso(new Date(month.getFullYear(), month.getMonth(), i + 1)))]
-  const selectedJobs = teamJobs.filter(j => j.date === selectedDay).sort((a,b) => a.deadline.localeCompare(b.deadline))
+  const selectedJobs = useMemo(() => teamJobs.filter(j => j.date === selectedDay).sort((a,b) => a.deadline.localeCompare(b.deadline)), [teamJobs, selectedDay])
 
   const toggleDay = (day: string, type: 'work' | 'off') => {
     const other = type === 'work' ? data.offDays : data.workDays
@@ -115,7 +115,7 @@ export default function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Snowflake size={19}/></div><span>CONFA</span></div>
+      <div className="brand"><div className="brand-mark"><img src="/confa-mark.svg" alt=""/></div><span>CONFA</span></div>
       <div className="workspace-switch"><div className="workspace-avatar"><Layers3 size={17}/></div><div><b>{data.workspace.name}</b><span>Рабочая бригада</span></div><ChevronRight size={16}/></div>
       <div className="nav-caption">РАБОЧЕЕ</div>
       <button className={tab === 'orders' ? 'nav-item active' : 'nav-item'} onClick={() => setTab('orders')}><ClipboardList size={18}/>Заказы<span className="nav-count">{active.length}</span></button>
