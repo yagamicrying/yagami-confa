@@ -12,6 +12,7 @@ export type AppData = {
   categories: string[]
   workDays: string[]
   offDays: string[]
+  calendarDays?: Record<string, { workDays: string[]; offDays: string[] }>
   workspace: Workspace
   workspaces: Workspace[]
 }
