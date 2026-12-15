@@ -14,8 +14,8 @@ async function telegramUser(initData: string) {
   if (!Number.isFinite(authDate) || Date.now() / 1000 - authDate > 86400) return null
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k,v]) => k + '=' + v).join('\n')
   const enc = new TextEncoder()
-  const secretKey = await crypto.subtle.importKey('raw', enc.encode('WebAppData'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const secret = await crypto.subtle.sign('HMAC', secretKey, enc.encode(botToken))
+  const secretKey = await crypto.subtle.importKey('raw', enc.encode(botToken), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const secret = await crypto.subtle.sign('HMAC', secretKey, enc.encode('WebAppData'))
   const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(check)))
   const expected = [...digest].map(x => x.toString(16).padStart(2, '0')).join('')
