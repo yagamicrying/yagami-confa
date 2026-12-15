@@ -57,7 +57,19 @@ export function loadData(): AppData {
 }
 
 export async function loadCloudData(): Promise<AppData | null> {
-  try { const shared = await remote('GET'); if (shared) return shared } catch (error) { console.error('CONFA shared load failed:', error) }
+  try {
+    const shared = await remote('GET')
+    if (shared) {
+      const hasSharedData = shared.jobs.length > 0 || shared.expenses.length > 0 || shared.workDays.length > 0 || shared.offDays.length > 0
+      if (hasSharedData) return shared
+      const local = (() => { try { return migrate(localStorage.getItem(KEY)) } catch { return null } })()
+      if (local && (local.jobs.length || local.expenses.length || local.workDays.length || local.offDays.length)) {
+        await remote('POST', local)
+        return local
+      }
+      return shared
+    }
+  } catch (error) { console.error('CONFA shared load failed:', error) }
   if (!cloud()) return null
   const legacy = migrate(await getItem(KEY))
   if (legacy) return legacy
