@@ -57,6 +57,7 @@ export function loadData(): AppData {
 }
 
 export async function loadCloudData(): Promise<AppData | null> {
+  try { const shared = await remote('GET'); if (shared) return shared } catch (error) { console.error('CONFA shared load failed:', error) }
   if (!cloud()) return null
   const legacy = migrate(await getItem(KEY))
   if (legacy) return legacy
@@ -74,6 +75,10 @@ export async function loadCloudData(): Promise<AppData | null> {
 export function saveData(data: AppData) {
   const serialized = JSON.stringify(data)
   try { localStorage.setItem(KEY, serialized) } catch { /* local storage may be unavailable */ }
+  if (syncUrl() && window.Telegram?.WebApp?.initData) {
+    cloudWriteQueue = cloudWriteQueue.then(async () => { try { await remote('POST', data) } catch (error) { console.error('CONFA shared save failed:', error) } })
+    return
+  }
   if (!cloud()) return
 
   // Serialize writes so rapid edits cannot finish out of order and overwrite newer data.
