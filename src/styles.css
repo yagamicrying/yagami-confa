@@ -205,3 +205,98 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Keep the Mini App responsive on lower-end phones: avoid GPU-heavy blur layers. */
 .topbar,.mobile-nav,.overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media(hover:none){.order-card:hover,.primary-btn:hover{transform:none;background:inherit}}
+
+/* CONFA interface refinement — alignment, motion and restrained electric-blue glow */
+:root{--accent:#0e82ff;--accent-soft:#edf6ff;--text-main:#202630;--text-muted:#8993a0;--stroke:#e8edf2;--surface:#fff}
+*{-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(14,130,255,.25);outline-offset:2px}
+.app-shell{min-height:100vh;background:radial-gradient(ellipse at 86% 0%,rgba(14,130,255,.045),transparent 34%),#f5f7fa}
+.sidebar{background:rgba(255,255,255,.96);border-right:1px solid #e8edf2}
+.brand{height:58px;margin-bottom:30px}
+.brand-mark{overflow:hidden;border-radius:13px;box-shadow:0 5px 16px rgba(14,130,255,.18)}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.workspace-switch{min-height:60px;border-radius:13px;background:#fafbfd;transition:border-color .2s,box-shadow .2s,transform .2s}
+.workspace-switch:hover{border-color:#cfe5fb;box-shadow:0 5px 18px rgba(14,130,255,.07)}
+.topbar{height:68px;border-bottom-color:#e9eef4;box-shadow:0 3px 16px rgba(27,43,61,.025)}
+.page{padding-top:32px;padding-bottom:72px}
+.page-heading{min-height:40px;margin-bottom:18px}
+.page-heading h2{margin:0;color:#27313d;font-size:16px;font-weight:750;letter-spacing:-.25px}
+.welcome-row{position:relative;display:flex;min-height:124px;align-items:center;justify-content:space-between;overflow:hidden;margin:0 0 23px;padding:22px 25px;border:1px solid rgba(14,130,255,.13);border-radius:19px;background:linear-gradient(112deg,#fff 0%,#f8fbff 65%,#eef6ff 100%);box-shadow:0 7px 25px rgba(25,75,120,.045);animation:confa-enter .55s cubic-bezier(.2,.7,.2,1) both}
+.welcome-row:after{position:absolute;right:82px;bottom:-75px;width:210px;height:210px;border:1px solid rgba(14,130,255,.10);border-radius:50%;content:"";box-shadow:0 0 0 20px rgba(14,130,255,.025),0 0 55px rgba(14,130,255,.09)}
+.welcome-row>div:first-child{position:relative;z-index:1}
+.welcome-kicker{display:block;margin-bottom:8px;color:#7e9ab4;font-size:9px;font-weight:800;letter-spacing:1.55px}
+.welcome-row h1{margin:0;color:#202a36;font-size:clamp(22px,3vw,29px);font-weight:780;letter-spacing:-1px;line-height:1.15}
+.welcome-row p{margin:8px 0 0;color:#8793a1;font-size:11px}
+.welcome-mark{position:relative;z-index:1;display:grid;width:58px;height:58px;place-items:center;overflow:hidden;border:1px solid rgba(14,130,255,.12);border-radius:17px;background:#0e82ff;box-shadow:0 8px 22px rgba(14,130,255,.22)}
+.welcome-mark img{width:100%;height:100%;object-fit:cover}
+.stats-grid{gap:13px}
+.stat-card{min-height:116px;padding:18px;border-radius:16px;box-shadow:0 3px 12px rgba(28,45,65,.025);transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
+.stat-card:hover{transform:translateY(-3px);border-color:#d1e6fa;box-shadow:0 9px 24px rgba(14,130,255,.075)}
+.stat-card>b{font-variant-numeric:tabular-nums}
+.stat-icon{transition:transform .25s,box-shadow .25s}
+.stat-card:hover .stat-icon{transform:scale(1.06);box-shadow:0 0 16px rgba(14,130,255,.15)}
+.finance-strip,.calendar-panel,.day-panel,.team-card{box-shadow:0 4px 18px rgba(28,45,65,.035);transition:border-color .2s,box-shadow .2s}
+.finance-strip:hover,.calendar-panel:hover,.day-panel:hover,.team-card:hover{border-color:#dce9f4;box-shadow:0 7px 22px rgba(28,45,65,.055)}
+.section-toolbar{align-items:center}
+.section-toolbar h2{font-size:15px}
+.search-box,.filter-box{min-height:39px;border-radius:11px;transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within,.filter-box:focus-within{border-color:#8fc7ff;box-shadow:0 0 0 3px rgba(14,130,255,.09)}
+.order-card{min-height:72px;border-radius:14px;transition:transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s,background .2s}
+.order-card:hover{transform:translateY(-2px);border-color:#b9dcff;background:#fff;box-shadow:0 8px 22px rgba(14,130,255,.075)}
+.primary-btn{background:linear-gradient(135deg,#252e3a,#172536);box-shadow:0 3px 9px rgba(28,42,58,.12);transition:transform .18s,box-shadow .18s,background .18s}
+.primary-btn:hover{transform:translateY(-1px);background:linear-gradient(135deg,#168bff,#0873e5);box-shadow:0 6px 17px rgba(14,130,255,.23)}
+.primary-btn:active,.secondary-btn:active,.icon-btn:active,.day-action:active{transform:scale(.97)}
+.secondary-btn,.icon-btn,.day-action{transition:transform .16s,border-color .2s,background .2s,color .2s,box-shadow .2s}
+.icon-btn:hover{border-color:#b9dcff;background:#f3f9ff;color:#0876d9;box-shadow:0 3px 12px rgba(14,130,255,.08)}
+.day-cell{height:45px;border-radius:11px;font-variant-numeric:tabular-nums;transition:transform .16s,border-color .2s,box-shadow .2s,background .2s}
+.day-cell:hover{transform:translateY(-1px);border-color:#a9d6ff;background:#f2f8ff;box-shadow:0 4px 12px rgba(14,130,255,.10)}
+.day-cell.selected{box-shadow:inset 0 0 0 1px rgba(14,130,255,.3),0 0 0 2px rgba(14,130,255,.14),0 0 17px rgba(14,130,255,.25)}
+.day-cell.day-has-jobs{box-shadow:inset 0 0 0 1px rgba(14,130,255,.15),0 0 11px rgba(14,130,255,.17)}
+.day-cell.day-work{box-shadow:inset 0 0 0 1px rgba(76,112,145,.13),0 0 9px rgba(76,112,145,.13)}
+.day-cell.day-off{box-shadow:inset 0 0 0 1px rgba(88,100,116,.11),0 0 9px rgba(88,100,116,.11)}
+.mini-job{transition:transform .16s,background .18s,box-shadow .18s}
+.mini-job:hover{transform:translateX(2px);background:#edf6ff;box-shadow:0 3px 12px rgba(14,130,255,.06)}
+.day-action.chosen{box-shadow:0 0 0 2px rgba(14,130,255,.08),0 3px 12px rgba(14,130,255,.08)}
+.member-row{border-radius:11px;transition:background .18s;padding-right:9px;padding-left:9px}
+.member-row:hover{background:#f7faff}
+.overlay{animation:confa-fade .18s ease both}
+.modal{animation:confa-modal .24s cubic-bezier(.2,.75,.25,1) both;box-shadow:0 24px 80px rgba(18,35,54,.22),0 0 0 1px rgba(255,255,255,.7)}
+.field input,.field select,.field textarea,.inline-add input{transition:border-color .18s,box-shadow .18s}
+.toast-message{animation:confa-toast .24s cubic-bezier(.2,.7,.2,1) both}
+.mobile-nav{background:rgba(255,255,255,.98);box-shadow:0 -5px 22px rgba(25,45,70,.055)}
+.mobile-nav button{transition:color .18s,transform .18s}
+.mobile-nav button.active{color:#087ce5}
+.mobile-nav button.active svg{filter:drop-shadow(0 0 5px rgba(14,130,255,.24))}
+@keyframes confa-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes confa-fade{from{opacity:0}to{opacity:1}}
+@keyframes confa-modal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes confa-toast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:900px){.page{max-width:760px}}
+@media(max-width:650px){
+ .page{padding-top:18px;padding-right:15px;padding-left:15px}
+ .welcome-row{min-height:112px;margin-bottom:19px;padding:18px;border-radius:16px}
+ .welcome-row h1{font-size:23px;max-width:calc(100vw - 105px)}
+ .welcome-row p{font-size:10px}
+ .welcome-mark{width:48px;height:48px;border-radius:14px}
+ .welcome-row:after{right:45px;width:160px;height:160px}
+ .page-heading{min-height:34px;margin-bottom:15px}
+ .stats-grid{gap:9px}
+ .stat-card{min-height:104px;padding:14px;border-radius:14px}
+ .stat-card>b{font-size:21px}
+ .section-toolbar{align-items:stretch}
+ .order-card:hover,.stat-card:hover{transform:none}
+ .day-cell{height:42px}
+ .mobile-nav{box-shadow:0 -5px 22px rgba(25,45,70,.065)}
+}
+@media(max-width:380px){
+ .welcome-row{padding:15px}
+ .welcome-row h1{font-size:20px}
+ .welcome-mark{width:42px;height:42px}
+ .stat-card{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .welcome-row,.overlay,.modal,.toast-message{animation:none!important}
+ .stat-card,.order-card,.day-cell,.mini-job,.primary-btn,.secondary-btn,.icon-btn{transition:none!important}
+}
