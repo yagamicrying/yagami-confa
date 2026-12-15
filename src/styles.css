@@ -300,3 +300,108 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .welcome-row,.overlay,.modal,.toast-message{animation:none!important}
  .stat-card,.order-card,.day-cell,.mini-job,.primary-btn,.secondary-btn,.icon-btn{transition:none!important}
 }
+
+/* CONFA layout system: shared container, spacing and responsive grid */
+:root {
+  --layout-max: 1280px;
+  --layout-gutter: clamp(20px, 4vw, 56px);
+  --layout-gap: clamp(12px, 1.4vw, 20px);
+}
+.main { min-width: 0; }
+.topbar {
+  padding-left: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2));
+  padding-right: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2));
+}
+.page {
+  width: 100%;
+  max-width: var(--layout-max);
+  padding: 32px var(--layout-gutter) 72px;
+}
+.page-heading { gap: var(--layout-gap); }
+.stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--layout-gap);
+}
+.stat-card { min-width: 0; }
+.finance-strip { width: 100%; }
+.section-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, auto);
+  gap: var(--layout-gap);
+}
+.toolbar-controls { min-width: 0; }
+.search-box { min-width: 180px; }
+.search-box input { width: clamp(140px, 16vw, 230px); }
+.filter-box { min-width: 128px; }
+.order-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(90px, 140px) 18px;
+  align-items: center;
+  gap: var(--layout-gap);
+}
+.order-main { min-width: 0; }
+.order-title-row { min-width: 0; flex-wrap: wrap; }
+.order-title-row h3 { min-width: 0; }
+.order-meta { min-width: 0; }
+.calendar-layout {
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+  align-items: stretch;
+  gap: var(--layout-gap);
+}
+.calendar-panel, .day-panel { min-width: 0; }
+.team-card { width: 100%; max-width: 820px; }
+.order-card:focus-visible { outline: 3px solid rgba(14,130,255,.25); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .section-toolbar { grid-template-columns: 1fr; }
+  .toolbar-controls { width: 100%; }
+  .search-box { flex: 1; }
+  .search-box input { width: 100%; }
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .sidebar { display: none; }
+  .main { width: 100%; margin: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .topbar {
+    height: calc(58px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) var(--layout-gutter) 0;
+  }
+  .top-actions .primary-btn { display: none; }
+  .page { padding: 22px var(--layout-gutter) 28px; }
+  .mobile-add { display: inline-flex; }
+  .section-toolbar { align-items: stretch; }
+  .toolbar-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, auto); }
+  .search-box { min-width: 0; }
+  .filter-box { min-width: 0; max-width: 100%; }
+  .filter-box select { max-width: 100%; min-width: 0; }
+  .order-card {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(58px, 78px);
+    align-items: start;
+    gap: 9px;
+    padding: 11px;
+  }
+  .order-chevron { display: none; }
+  .order-title-row { align-items: flex-start; }
+  .order-meta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .order-meta span { min-width: 0; overflow-wrap: anywhere; }
+  .order-side { min-width: 0; padding-top: 2px; }
+  .order-side b { white-space: nowrap; }
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  .calendar-panel { padding: 14px; }
+  .day-cell { height: clamp(36px, 8vw, 44px); }
+  .team-card { max-width: none; }
+  .mobile-nav { display: flex; }
+}
+@media (max-width: 420px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-card:last-child { grid-column: 1 / -1; }
+  .finance-title { align-items: flex-start; flex-wrap: wrap; }
+  .finance-title .secondary-btn { white-space: nowrap; }
+  .calendar-panel { padding: 12px 9px; }
+  .calendar-grid { gap: 3px; }
+  .calendar-head { flex-wrap: wrap; }
+  .order-card { grid-template-columns: 32px minmax(0, 1fr) minmax(52px, 68px); gap: 7px; padding: 9px; }
+  .order-date { width: 32px; }
+  .order-side b { font-size: 9px; }
+  .modal-footer { flex-wrap: wrap; }
+}
