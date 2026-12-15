@@ -72,3 +72,33 @@ alter table public.workspace_members enable row level security;
 alter table public.categories enable row level security;
 alter table public.jobs enable row level security;
 alter table public.workspace_days enable row level security;
+
+
+-- Shared expense ledger (workspace-scoped).
+create table if not exists public.expenses (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  title text not null,
+  amount numeric(12,2) not null check (amount > 0),
+  spent_on date not null default current_date,
+  note text,
+  created_by uuid not null references public.profiles(id),
+  created_at timestamptz not null default now()
+);
+create index if not exists expenses_workspace_date_idx on public.expenses(workspace_id, spent_on desc);
+
+-- Invitation tokens are redeemed only by a trusted server after Telegram initData verification.
+create table if not exists public.workspace_invitations (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  token_hash text unique not null,
+  created_by uuid not null references public.profiles(id),
+  expires_at timestamptz not null,
+  max_uses integer not null default 10 check (max_uses > 0),
+  uses integer not null default 0 check (uses >= 0),
+  created_at timestamptz not null default now()
+);
+create index if not exists workspace_invitations_workspace_idx on public.workspace_invitations(workspace_id);
+
+alter table public.expenses enable row level security;
+alter table public.workspace_invitations enable row level security;
