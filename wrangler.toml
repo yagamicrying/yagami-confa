@@ -1,0 +1,7 @@
+name = "yagami-confa"
+main = "workers/index.ts"
+compatibility_date = "2026-12-15"
+
+[[kv_namespaces]]
+binding = "CONFA_DATA"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
