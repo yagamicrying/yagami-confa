@@ -1,19 +1,35 @@
-import type { AppData } from './types'
+import type { AppData, Workspace } from './types'
 
 const KEY = 'confa-data-v1'
 const CHUNK_SIZE = 3500
 const today = new Date().toISOString().slice(0, 10)
-const initial: AppData = {
-  jobs: [],
-  categories: ['Уборка снега', 'Очистка крыши', 'Уборка территории', 'Другое'],
-  workDays: [today],
-  offDays: [],
-  workspace: { id: 'local-team', name: 'Моя команда', members: ['Вы', 'Друг'] },
+const telegramUser = () => {
+  const user = window.Telegram?.WebApp?.initDataUnsafe?.user
+  return user?.username ? '@' + user.username : user?.first_name || 'Мой профиль'
+}
+const defaultWorkspace = (): Workspace => ({ id: 'local-team', name: 'Моя бригада', members: [telegramUser()] })
+const initial = (): AppData => {
+  const workspace = defaultWorkspace()
+  return { jobs: [], expenses: [], categories: ['Уборка снега', 'Очистка крыши', 'Уборка территории', 'Другое'], workDays: [today], offDays: [], workspace, workspaces: [workspace] }
 }
 
-function parse(raw: string | null): AppData | null {
+function migrate(raw: string | null): AppData | null {
   if (!raw) return null
-  try { return { ...initial, ...JSON.parse(raw) as AppData } } catch { return null }
+  try {
+    const parsed = JSON.parse(raw) as Partial<AppData>
+    const defaults = initial()
+    const oldWorkspace = parsed.workspace ?? defaults.workspace
+    const members = (oldWorkspace.members ?? []).filter(m => m !== 'Друг' && m !== 'Вы')
+    const self = telegramUser()
+    if (!members.includes(self)) members.unshift(self)
+    const workspace = { ...oldWorkspace, members: members.length ? members : [self] }
+    const workspaces = parsed.workspaces?.length ? parsed.workspaces.map(w => ({ ...w, members: (w.members ?? []).filter(m => m !== 'Друг' && m !== 'Вы') })) : [workspace]
+    const active = workspaces.find(w => w.id === workspace.id) ?? workspace
+    return {
+      ...defaults, ...parsed, workspace: active, workspaces: workspaces.some(w => w.id === active.id) ? workspaces : [active, ...workspaces],
+      expenses: parsed.expenses ?? [], jobs: (parsed.jobs ?? []).map(j => ({ ...j, workspaceId: j.workspaceId ?? active.id })),
+    }
+  } catch { return null }
 }
 
 const cloud = () => window.Telegram?.WebApp?.CloudStorage
@@ -25,20 +41,14 @@ const setItem = (key: string, value: string) => new Promise<boolean>(resolve => 
 })
 
 export function loadData(): AppData {
-  try {
-    const local = parse(localStorage.getItem(KEY))
-    return local ?? initial
-  } catch { return initial }
+  try { return migrate(localStorage.getItem(KEY)) ?? initial() } catch { return initial() }
 }
 
 export async function loadCloudData(): Promise<AppData | null> {
   if (!cloud()) return null
-  // Read legacy single-key data first for users upgrading from the initial build.
-  const legacy = parse(await getItem(KEY))
+  const legacy = migrate(await getItem(KEY))
   if (legacy) return legacy
-
-  const countRaw = await getItem(KEY + '-meta')
-  const count = Number(countRaw)
+  const count = Number(await getItem(KEY + '-meta'))
   if (!Number.isInteger(count) || count < 1 || count > 1000) return null
   const chunks: string[] = []
   for (let i = 0; i < count; i++) {
@@ -46,22 +56,17 @@ export async function loadCloudData(): Promise<AppData | null> {
     if (chunk === null) return null
     chunks.push(chunk)
   }
-  return parse(chunks.join(''))
+  return migrate(chunks.join(''))
 }
 
 export function saveData(data: AppData) {
   const serialized = JSON.stringify(data)
   try { localStorage.setItem(KEY, serialized) } catch { /* local storage may be unavailable */ }
   if (!cloud()) return
-
-  // Telegram CloudStorage limits the size of an individual value.
   const chunks = serialized.match(new RegExp('[\\s\\S]{1,' + CHUNK_SIZE + '}', 'g')) ?? ['']
   void (async () => {
-    for (let i = 0; i < chunks.length; i++) {
-      if (!await setItem(KEY + '-' + i, chunks[i])) return
-    }
+    for (let i = 0; i < chunks.length; i++) if (!await setItem(KEY + '-' + i, chunks[i])) return
     await setItem(KEY + '-meta', String(chunks.length))
-    // Remove the old single-key record after the chunked copy is safely stored.
     await setItem(KEY, '')
   })()
 }
