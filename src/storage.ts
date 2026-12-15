@@ -10,16 +10,6 @@ const initial: AppData = {
   workspace: { id: 'local-team', name: 'Моя команда', members: ['Вы', 'Друг'] },
 }
 
-type TelegramCloudStorage = {
-  getItem: (key: string, callback: (error: Error | null, value: string) => void) => void
-  setItem: (key: string, value: string, callback?: (error: Error | null, stored: boolean) => void) => void
-}
-declare global {
-  interface Window {
-    Telegram?: { WebApp?: { CloudStorage?: TelegramCloudStorage } }
-  }
-}
-
 const cloud = () => window.Telegram?.WebApp?.CloudStorage
 
 function parse(raw: string | null): AppData | null {
