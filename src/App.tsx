@@ -10,7 +10,7 @@ const dateLabel = (s: string) => s ? new Date(s + 'T12:00:00').toLocaleDateStrin
 const iso = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
 const blankForm = () => ({ name: '', phone: '', address: '', price: '', category: 'Уборка снега', date: iso(new Date()), deadline: '', note: '', assignee: 'Вы' })
 
-declare global { interface Window { Telegram?: { WebApp?: { ready: () => void; expand: () => void; initDataUnsafe?: { user?: { first_name?: string } } } } } }
+declare global { interface Window { Telegram?: { WebApp?: { ready: () => void; expand: () => void; initDataUnsafe?: { user?: { first_name?: string } }; CloudStorage?: { getItem: (key: string, callback: (error: Error | null, value: string) => void) => void; setItem: (key: string, value: string, callback?: (error: Error | null, stored: boolean) => void) => void } } } } }
 
 export default function App() {
   const [data, setData] = useState<AppData>(() => loadData())
