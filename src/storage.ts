@@ -34,7 +34,7 @@ function migrate(raw: string | null): AppData | null {
 const cloud = () => window.Telegram?.WebApp?.CloudStorage
 const getItem = (key: string) => new Promise<string | null>(resolve => cloud()?.getItem(key, (error, value) => resolve(error || !value ? null : value)))
 const setItem = (key: string, value: string) => new Promise<boolean>(resolve => cloud()?.setItem(key, value, (error, stored) => resolve(!error && stored !== false)))
-const syncUrl = () => import.meta.env.VITE_SUPABASE_URL ? import.meta.env.VITE_SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/confa-sync' : ''
+const syncUrl = () => import.meta.env.VITE_CONFA_API_URL ? import.meta.env.VITE_CONFA_API_URL.replace(/\/$/, '') + '/api/sync' : ''
 async function remote(method: 'GET'|'POST', data?: AppData): Promise<AppData|null> {
   const url = syncUrl(), initData = window.Telegram?.WebApp?.initData
   if (!url || !initData) return null
