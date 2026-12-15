@@ -23,7 +23,7 @@ function migrate(raw: string | null): AppData | null {
     const self = telegramUser()
     if (!members.includes(self)) members.unshift(self)
     const workspace = { ...oldWorkspace, members: members.length ? members : [self] }
-    const workspaces = parsed.workspaces?.length ? parsed.workspaces.map(w => ({ ...w, members: (w.members ?? []).filter(m => m !== 'Друг' && m !== 'Вы') })) : [workspace]
+    const workspaces = parsed.workspaces?.length ? parsed.workspaces.map(w => { const clean = (w.members ?? []).filter(m => m !== 'Друг' && m !== 'Вы'); return { ...w, members: clean.length ? clean : (w.id === workspace.id ? [self] : []) } }) : [workspace]
     const active = workspaces.find(w => w.id === workspace.id) ?? workspace
     return {
       ...defaults, ...parsed, workspace: active, workspaces: workspaces.some(w => w.id === active.id) ? workspaces : [active, ...workspaces],
