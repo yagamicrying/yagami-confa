@@ -65,3 +65,159 @@ button{touch-action:manipulation}
   .month-actions{align-self:flex-end}
   .team-card-top{flex-wrap:wrap}
 }
+
+/* CONFA graphite / marble / azure visual system */
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;color:#20242b;background:#f4f5f7;--ink:#20242b;--muted:#858b95;--line:#e4e7ec;--green:#d9e8f5;--deep:#202630;--surface:#fff;--azure:#2798d4}
+html,body,#root{background:#f4f5f7}
+.app-shell{background:#f4f5f7;color:#20242b}
+.sidebar{background:#fff;border-color:#e4e7ec}
+.brand{color:#20242b}
+.brand-mark{background:#252b35;color:#fff}
+.workspace-avatar,.team-symbol{background:#edf5fa;color:#238ac2}
+.nav-caption,.eyebrow{color:#89919d}
+.nav-item{color:#707985}
+.nav-item.active{background:#edf5fa;color:#1c82b8}
+.nav-item.active svg{color:#238fc7}
+.workspace-switch{border-color:#e5e8ed}
+.weather-card{background:#f4f6f8}
+.weather-icon{background:#e8f2f8;color:#278fc4}
+.topbar{background:rgba(255,255,255,.88);border-color:#e4e7ec}
+.brand-word{font:800 17px Manrope,-apple-system,sans-serif;letter-spacing:2px;color:#202630}
+.top-actions{gap:9px}
+.icon-btn{border-color:#e4e7ec;color:#4f5966;background:#fff}
+.icon-btn:hover,.secondary-btn:hover{background:#f1f5f8;border-color:#d6e0e8}
+.primary-btn{background:#222a35;color:#fff;border-radius:11px}
+.primary-btn:hover{background:#344456;transform:translateY(-1px)}
+.page-heading h1{color:#20242b}
+.stat-card,.calendar-panel,.day-panel,.team-card,.order-card,.finance-strip{background:#fff;border:1px solid #e6e9ee;box-shadow:0 2px 9px rgba(28,39,54,.035);border-radius:16px}
+.stat-card>span{color:#747d89}
+.stat-card>b{color:#202630}
+.stat-card>small{color:#969da7}
+.stat-icon.blue{background:#edf5fa;color:#238fc7}
+.stat-icon.neutral{background:#f0f2f5;color:#535d6b}
+.stat-icon.cyan{background:#e8f5fb;color:#168fc8}
+.status-new{background:#edf5fb;color:#3e84ad}
+.status-progress{background:#fff3df;color:#a77b32}
+.status-done{background:#eaf4f8;color:#287fa4}
+.status-cancelled{background:#f8eeee;color:#ad706c}
+.order-date{background:#f0f3f6;color:#29313d}
+.order-meta span{color:#828b97}
+.order-card:hover{border-color:#c9dce8;box-shadow:0 5px 20px rgba(28,39,54,.07)}
+.search-box,.filter-box{border-color:#e2e6eb;background:#fff}
+.search-box input,.filter-box select{color:#333d49}
+.empty-icon{background:#edf5fa;color:#258dc2}
+.calendar-panel{padding:18px}
+.calendar-head{margin-bottom:13px}
+.calendar-head h2{font-size:15px;color:#222a35}
+.calendar-grid{gap:3px}
+.weekday{padding:6px 0;color:#9aa2ac}
+.day-cell{height:42px;background:#f7f8fa;border-radius:10px;color:#58616d;padding-top:8px;font-size:12px}
+.day-cell:hover{background:#edf5fa}
+.day-cell.selected{background:#e8f4fb;border-color:#a9d6eb;color:#126f9e}
+.day-cell.today span{background:#222a35;color:#fff}
+.day-dot{background:#2697d0}
+.work-marker{background:#596b7d}
+.off-marker{background:#b4bdc8}
+.job-dot{background:#2697d0}.work-dot{background:#596b7d}.off-dot{background:#b4bdc8}
+.calendar-legend{margin-top:12px;gap:12px}
+.calendar-legend span{font-size:9px;color:#858d98}
+.day-panel{padding:18px;min-height:unset}
+.day-panel-head h2{font-size:16px;color:#202630}
+.day-panel-head p{font-size:10px;color:#8a929d}
+.day-actions{margin:12px 0;padding-bottom:12px}
+.day-action{border-color:#e1e6eb;color:#626c78}
+.day-action.chosen{background:#eaf5fb;border-color:#b9dceb;color:#167eaf}
+.mini-job{background:#f5f7f9}
+.mini-status{background:#2798d4}
+.secondary-btn{border-color:#e1e6eb;color:#4c5663;border-radius:10px}
+.team-card{max-width:760px;padding:22px}
+.team-card-top{border-color:#e7eaee}
+.member-avatar{background:#27303b;color:#fff}
+.avatar-1{background:#e7f2f8;color:#287fa4}
+.member-online{color:#238fc7!important}
+.invite-note{background:#f1f6f9;color:#2787b4;border-radius:12px}
+.invite-note p{color:#7b8793}
+.field span,.status-edit>span{color:#68727f}
+.field input,.field select,.field textarea,.inline-add input{border-color:#e1e6eb;color:#27313d;background:#fff;border-radius:10px}
+.field input:focus,.field select:focus,.field textarea:focus,.inline-add input:focus{border-color:#75b9dc;box-shadow:0 0 0 3px #dceff8}
+.category-row{background:#f4f6f8}
+.text-danger{color:#b45f5b}
+.day-empty{color:#8f98a3}
+.mobile-nav{background:rgba(255,255,255,.94);border-color:#e4e7ec}
+.mobile-nav button{color:#87909b}
+.mobile-nav button.active{color:#1688bd}
+.mobile-nav button.active svg{color:#1688bd}
+.brand-word{white-space:nowrap}
+.finance-strip{padding:16px 18px;margin:-17px 0 30px}
+.finance-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.finance-title>div{display:flex;flex-direction:column;gap:4px}
+.finance-title b{font-size:12px;color:#252d38}
+.finance-title span{font-size:10px;color:#89929d}
+.finance-title .secondary-btn{height:32px;font-size:10px}
+.expense-add{border:0;background:#edf5fa;color:#1686bb;border-radius:8px;padding:6px 9px;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:650}
+.revenue-head{display:flex;align-items:center;gap:7px}
+.expense-list{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid #edf0f3}
+.expense-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f4}
+.expense-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.expense-row b{font-size:11px;color:#343d48}
+.expense-row span{font-size:9px;color:#929aa4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expense-row strong{font-size:11px;color:#9b5652;white-space:nowrap}
+.remove-expense{border:0;background:transparent;color:#9ba3ad;padding:5px}
+.expense-empty{font-size:10px;color:#929aa4;padding-top:12px}
+.team-switcher{max-width:300px;padding:16px 0 5px}
+.team-switcher .field select{font-size:12px}
+.danger-outline{color:#a75f5b;border-color:#f0d9d8}
+.danger-btn{background:#a84e4b}
+.danger-btn:hover{background:#913e3b}
+.confirm-copy{font-size:12px;color:#77818d;line-height:1.55}
+.settings-profile{display:flex;align-items:center;gap:12px;padding:12px 0 18px;border-bottom:1px solid #edf0f3}
+.settings-profile>div:last-child{display:flex;flex-direction:column;gap:4px}
+.settings-profile b{font-size:12px}
+.settings-profile span{font-size:10px;color:#89929d}
+.settings-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf0f3;font-size:11px}
+.settings-row span{color:#7f8994}.settings-row b{text-align:right;color:#303945}
+.toast-message{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:#222a35;color:white;border-radius:12px;padding:12px 16px;font-size:12px;box-shadow:0 8px 30px #18233030;max-width:calc(100vw - 32px)}
+@media(max-width:650px){
+ .topbar{height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 15px 0}
+ .top-actions{gap:7px}.top-actions .primary-btn{display:none}
+ .page{padding:22px 14px 30px}
+ .page-heading{margin-bottom:17px}
+ .page-heading h1{font-size:27px}
+ .stats-grid{gap:8px;margin-bottom:24px}
+ .stat-card{min-height:103px;padding:13px;border-radius:15px}
+ .stat-card>b{font-size:20px}
+ .stat-card>small{font-size:9px}
+ .finance-strip{margin:-9px 0 24px;padding:14px;border-radius:15px}
+ .finance-title{align-items:flex-start}
+ .finance-title .secondary-btn{white-space:nowrap}
+ .expense-row{gap:7px}
+ .section-toolbar{margin-bottom:12px}
+ .calendar-layout{gap:10px}
+ .calendar-panel{padding:14px 10px}
+ .calendar-head{align-items:center;margin-bottom:10px}
+ .calendar-head h2{font-size:14px}
+ .day-cell{height:38px;border-radius:9px;padding-top:7px;font-size:11px}
+ .weekday{font-size:8px;padding:5px 0}
+ .calendar-legend{gap:8px;margin-top:10px}
+ .calendar-legend span{font-size:8px}
+ .day-panel{padding:14px}
+ .day-actions{margin:10px 0;padding-bottom:10px}
+ .team-card{padding:16px}
+ .team-card-top{gap:10px;flex-wrap:wrap}
+ .team-card-top>div:nth-child(2){min-width:120px}
+ .team-card-top .secondary-btn{margin-left:auto}
+ .invite-note{padding:12px}
+ .invite-note p{font-size:10px;line-height:1.5}
+ .modal{max-height:calc(100dvh - 20px - env(safe-area-inset-top));padding:19px 16px}
+ .field input,.field select,.field textarea,.inline-add input{font-size:16px;min-height:43px}
+ .mobile-nav{height:calc(62px + env(safe-area-inset-bottom));padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+ .page{padding-left:11px;padding-right:11px}
+ .stats-grid{grid-template-columns:1fr 1fr}
+ .stat-card:last-child{grid-column:span 2}
+ .finance-title{flex-direction:column}
+ .finance-title .secondary-btn{align-self:flex-start}
+ .calendar-grid{gap:2px}
+ .day-cell{height:35px}
+}
