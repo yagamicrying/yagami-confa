@@ -8,6 +8,17 @@ const statusLabels: Record<JobStatus, string> = { new: 'Новая', progress: '
 const money = (n: number) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽'
 const dateLabel = (s: string) => s ? new Date(s + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'Без даты'
 const iso = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+const greeting = () => {
+  const hour = new Date().getHours()
+  if (hour < 5) return 'Доброй ночи'
+  if (hour < 12) return 'Доброе утро'
+  if (hour < 18) return 'Добрый день'
+  return 'Добрый вечер'
+}
+const telegramFirstName = () => {
+  const user = window.Telegram?.WebApp?.initDataUnsafe?.user
+  return user?.first_name || (user?.username ? '@' + user.username : 'на связи')
+}
 const telegramUser = () => {
   const user = window.Telegram?.WebApp?.initDataUnsafe?.user
   return user?.username ? '@' + user.username : user?.first_name || 'Мой профиль'
