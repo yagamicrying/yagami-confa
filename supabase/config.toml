@@ -1,0 +1,5 @@
+[functions.confa-telegram-bot]
+verify_jwt = false
+
+[functions.confa-sync]
+verify_jwt = false
