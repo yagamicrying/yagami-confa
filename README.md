@@ -1,26 +1,32 @@
 # CONFA
 
-CONFA is a Telegram Mini App for small field-service teams to manage customers, jobs, deadlines, categories, and working days.
+CONFA — Telegram Mini App for managing service orders, crew workspaces, calendar days, and operating expenses.
 
 ## Stack
 - React + TypeScript + Vite
-- Telegram Web Apps SDK (runtime bridge)
-- Supabase-ready data layer (schema in `supabase/schema.sql`)
-- Local demo persistence until Supabase credentials are configured
+- Telegram Web Apps bridge and Telegram CloudStorage
+- Supabase schema starter in `supabase/schema.sql`
 
 ## Development
 ```bash
 npm install
 npm run dev
+npm run build
 ```
 
-Create `.env` from `.env.example` and provide Supabase credentials to enable shared cloud storage.
+## Current functionality
+- Create and edit customer orders, set statuses, assignees, dates, and service categories.
+- Calendar with order markers and work/off-day markers.
+- Multiple locally managed crews; create, switch, and delete workspaces.
+- Track crew expenses such as transport, fuel, and materials. Net revenue is calculated as completed-order revenue minus recorded expenses.
+- Telegram profile name is used as the current local assignee.
+- Data is stored in Telegram CloudStorage when opened inside Telegram, with localStorage as a fallback.
+
+## Important: team collaboration
+Telegram CloudStorage is private to each Telegram user. It does not share orders or crew membership with another account. The current crew switcher and expense ledger are therefore personal/local workspaces, not live multi-user teams. The SQL schema includes the starting tables for expenses and invitation tokens, but a trusted server-side Telegram initData verification flow, Supabase Auth mapping, membership policies, and invite redemption endpoint still need to be deployed before real invitations and cross-device shared access can work. Do not expose a Supabase service-role key in the frontend.
 
 ## Telegram setup
 1. Create a bot with BotFather.
-2. Host the built app over HTTPS.
+2. Host the app over HTTPS.
 3. Set the Mini App URL in BotFather.
-4. Configure Supabase and deploy a trusted Telegram initData verification endpoint before enabling shared production access.
-
-## Current MVP
-Customer/job CRUD, statuses, service categories, calendar with work/off days, filters, and group workspace UI. Local mode is intended for prototyping only; it is not multi-device synchronization.
+4. Configure Supabase and implement/deploy the trusted Telegram authentication bridge before enabling shared customer data.
