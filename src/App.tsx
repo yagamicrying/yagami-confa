@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Clock3, Filter, MapPin, Plus, Search, Settings, Snowflake, Tags, Trash2, Users, Wallet, X, Copy, Layers3 } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Clock3, Filter, MapPin, Plus, Search, Settings, Snowflake, Tags, Trash2, Users, Wallet, X, Layers3 } from 'lucide-react'
 import type { AppData, Expense, Job, JobStatus, Workspace } from './types'
 import { loadCloudData, loadData, saveData } from './storage'
 
