@@ -309,8 +309,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .main { min-width: 0; }
 .topbar {
-  padding-left: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2));
-  padding-right: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2));
+  padding-left: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2 + var(--layout-gutter)));
+  padding-right: max(var(--layout-gutter), calc((100% - var(--layout-max)) / 2 + var(--layout-gutter)));
 }
 .page {
   width: 100%;
