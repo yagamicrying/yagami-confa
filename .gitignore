@@ -1,0 +1,7 @@
+.env
+*.json
+!.firebaserc
+__pycache__/
+*.py[cod]
+.venv/
+venv/
