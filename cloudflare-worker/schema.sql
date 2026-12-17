@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  client TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL,
+  address TEXT NOT NULL,
+  price REAL NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'closed')),
+  created_at TEXT NOT NULL,
+  closed_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_user_status ON orders(user_id, status, created_at);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  amount REAL NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_expenses_user_created ON expenses(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS user_states (
+  user_id INTEGER PRIMARY KEY,
+  state TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}'
+);
