@@ -56,38 +56,43 @@ async function send(env: Env, chatId: number, text: string, replyMarkup?: unknow
 }
 
 const menu = {
-  keyboard: [
-    [{ text: "📦 Новый заказ" }, { text: "📋 Активные" }],
-    [{ text: "✅ Закрытые" }, { text: "📊 Статистика" }],
-    [{ text: "💸 Расходы" }],
+  inline_keyboard: [
+    [{ text: "📦 Новый заказ", callback_data: "menu:new_order" }, { text: "📋 Активные", callback_data: "menu:active" }],
+    [{ text: "✅ Закрытые", callback_data: "menu:closed" }, { text: "📊 Статистика", callback_data: "menu:stats" }],
+    [{ text: "💸 Расходы", callback_data: "menu:expenses" }],
   ],
-  resize_keyboard: true,
 };
 
 const navigation = {
-  cancel: { text: "✖️ Отмена" },
-  back: { text: "⬅️ Назад" },
-  skip: { text: "⏭ Пропустить" },
+  cancel: { text: "✖️ Отмена", callback_data: "nav:cancel" },
+  back: { text: "⬅️ Назад", callback_data: "nav:back" },
+  skip: { text: "⏭ Пропустить", callback_data: "nav:skip" },
 };
 
 function flowKeyboard(state: FlowState) {
-  const rows: { text: string }[][] = [];
+  const rows: { text: string; callback_data: string }[][] = [];
   if (state === "order_category") {
-    rows.push([{ text: "Услуга" }, { text: "Монтаж" }], [{ text: "Ремонт" }, { text: "Другое" }]);
+    rows.push(
+      [{ text: "Услуга", callback_data: "value:Услуга" }, { text: "Монтаж", callback_data: "value:Монтаж" }],
+      [{ text: "Ремонт", callback_data: "value:Ремонт" }, { text: "Другое", callback_data: "value:Другое" }],
+    );
   }
   if (state === "expense_category") {
-    rows.push([{ text: "Транспорт" }, { text: "Топливо" }], [{ text: "Расходники" }, { text: "Другое" }]);
+    rows.push(
+      [{ text: "Транспорт", callback_data: "value:Транспорт" }, { text: "Топливо", callback_data: "value:Топливо" }],
+      [{ text: "Расходники", callback_data: "value:Расходники" }, { text: "Другое", callback_data: "value:Другое" }],
+    );
   }
 
   const optional = ["order_phone", "order_description", "order_address", "expense_note"].includes(state);
   const hasPrevious = !["order_client", "expense_category"].includes(state);
-  const controls: { text: string }[] = [];
+  const controls: { text: string; callback_data: string }[] = [];
   if (hasPrevious) controls.push(navigation.back);
   if (optional) controls.push(navigation.skip);
   controls.push(navigation.cancel);
   rows.push(controls);
 
-  return { keyboard: rows, resize_keyboard: true, one_time_keyboard: false };
+  return { inline_keyboard: rows };
 }
 
 const prompts: Record<FlowState, string> = {
@@ -345,6 +350,7 @@ async function handleCallback(env: Env, update: TgUpdate) {
   if (!query?.data || !query.message) return;
   const chatId = query.message.chat.id;
   const userId = query.from.id;
+
   if (query.data.startsWith("close:")) {
     const id = query.data.slice(6);
     const result = await env.DB.prepare("UPDATE orders SET status='closed', closed_at=datetime('now') WHERE id=? AND user_id=? AND status='active'")
@@ -354,6 +360,30 @@ async function handleCallback(env: Env, update: TgUpdate) {
       text: result.meta.changes ? "Заказ закрыт" : "Заказ не найден",
     });
     await send(env, chatId, result.meta.changes ? "✅ Заказ переведён в закрытые." : "⚠️ Не удалось закрыть заказ.", menu);
+    return;
+  }
+
+  await telegram(env, "answerCallbackQuery", { callback_query_id: query.id });
+
+  const menuLabels: Record<string, string> = {
+    "menu:new_order": "📦 Новый заказ",
+    "menu:active": "📋 Активные",
+    "menu:closed": "✅ Закрытые",
+    "menu:stats": "📊 Статистика",
+    "menu:expenses": "💸 Расходы",
+  };
+  if (menuLabels[query.data]) {
+    await handleText(env, { message_id: query.message.message_id, chat: { id: chatId }, from: { id: userId }, text: menuLabels[query.data] });
+    return;
+  }
+  if (query.data === "nav:back" || query.data === "nav:skip" || query.data === "nav:cancel") {
+    const label = query.data === "nav:back" ? navigation.back.text
+      : query.data === "nav:skip" ? navigation.skip.text : navigation.cancel.text;
+    await handleText(env, { message_id: query.message.message_id, chat: { id: chatId }, from: { id: userId }, text: label });
+    return;
+  }
+  if (query.data.startsWith("value:")) {
+    await handleText(env, { message_id: query.message.message_id, chat: { id: chatId }, from: { id: userId }, text: query.data.slice(6) });
   }
 }
 
