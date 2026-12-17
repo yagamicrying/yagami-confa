@@ -16,7 +16,7 @@ type TgUpdate = {
   callback_query?: {
     id: string;
     from: { id: number };
-    message?: { chat: { id: number } };
+    message?: { message_id: number; chat: { id: number } };
     data?: string;
   };
 };
