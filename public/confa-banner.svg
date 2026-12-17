@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
-<rect width="960" height="540" fill="#0E82FF"/>
-<g transform="translate(104 156) scale(.72)">
-<path d="M 331 127 A 169 169 0 1 0 331 385" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
-<circle cx="356" cy="256" r="23" fill="#101D35"/>
-</g>
-<text x="370" y="312" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="500" letter-spacing="25">CONFA</text>
-</svg>
