@@ -6,7 +6,7 @@ export interface Env {
 
 type TgMessage = {
   message_id: number;
-  chat: { id: number };
+  chat: { id: number; type?: "private" | "group" | "supergroup" | "channel"; title?: string };
   from?: { id: number; first_name?: string };
   text?: string;
 };
@@ -127,6 +127,25 @@ async function clearState(db: D1Database, userId: number) {
   await db.prepare("DELETE FROM user_states WHERE user_id = ?").bind(userId).run();
 }
 
+async function ensureGroupLinksTable(db: D1Database) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS group_links (
+    chat_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    chat_title TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (chat_id, user_id)
+  )`).run();
+}
+
+async function notifyLinkedGroups(env: Env, userId: number, message: string) {
+  await ensureGroupLinksTable(env.DB);
+  const links = await env.DB.prepare("SELECT DISTINCT chat_id FROM group_links WHERE user_id = ?")
+    .bind(userId).all<{ chat_id: string }>();
+  for (const link of links.results) {
+    await send(env, Number(link.chat_id), message, undefined, "HTML");
+  }
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -163,6 +182,32 @@ async function handleText(env: Env, msg: TgMessage) {
   const userId = msg.from?.id;
   const text = (msg.text || "").trim();
   if (!userId) return;
+
+  const command = text.split(/\\s/, 1)[0].split("@")[0].toLowerCase();
+  const isGroup = msg.chat.type === "group" || msg.chat.type === "supergroup";
+
+  if (isGroup && (command === "/connect" || command === "/disconnect")) {
+    await ensureGroupLinksTable(env.DB);
+    if (command === "/connect") {
+      await env.DB.prepare(`INSERT INTO group_links (chat_id, user_id, chat_title)
+        VALUES (?, ?, ?)
+        ON CONFLICT(chat_id, user_id) DO UPDATE SET chat_title=excluded.chat_title`)
+        .bind(String(chatId), userId, msg.chat.title || "Группа").run();
+      await send(env, chatId,
+        `🔔 <b>Уведомления CONFA подключены</b>\n\nЗаказы, которые создаёт пользователь, выполнивший /connect, будут приходить в эту группу.\n\nКаждому участнику, чьи заказы нужно показывать здесь, необходимо один раз отправить /connect.`,
+        undefined, "HTML");
+    } else {
+      await env.DB.prepare("DELETE FROM group_links WHERE chat_id = ? AND user_id = ?")
+        .bind(String(chatId), userId).run();
+      await send(env, chatId, "🔕 Уведомления этого пользователя отключены для группы.");
+    }
+    return;
+  }
+
+  if (isGroup && command === "/start") {
+    await send(env, chatId, "Я CONFA. Чтобы подключить уведомления о заказах этого аккаунта, отправь /connect. Отключить — /disconnect.");
+    return;
+  }
 
   if (text === "/start") {
     await clearState(env.DB, userId);
@@ -266,9 +311,11 @@ async function handleText(env: Env, msg: TgMessage) {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', datetime('now'))`)
           .bind(id, userId, data.client || "", data.phone || "", data.category || "", data.description || "", data.address || "", price).run();
         await clearState(env.DB, userId);
+        const orderSummary = `🆕 <b>Новый заказ в CONFA</b>\n\n<b>№${id.slice(0, 8)}</b>\n👤 Клиент: ${escapeHtml(data.client)}\n🏷 Категория: ${escapeHtml(data.category)}\n💰 Сумма: <b>${money(price)} ₽</b>${data.phone ? `\n☎️ Телефон: ${escapeHtml(data.phone)}` : ""}${data.description ? `\n📝 Описание: ${escapeHtml(data.description)}` : ""}${data.address ? `\n📍 Адрес: ${escapeHtml(data.address)}` : ""}\n\nСоздал: ${escapeHtml(msg.from?.first_name || "Участник")}`;
         await send(env, chatId,
           `✅ <b>Заказ создан</b>\n\n<b>№${id.slice(0, 8)}</b>\nКлиент: ${escapeHtml(data.client)}\nКатегория: ${escapeHtml(data.category)}\nСумма: <b>${money(price)} ₽</b>`,
           menu, "HTML");
+        await notifyLinkedGroups(env, userId, orderSummary);
         return;
       }
 
