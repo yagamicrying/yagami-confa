@@ -5,5 +5,5 @@ compatibility_date = "2026-12-17"
 [[d1_databases]]
 binding = "DB"
 database_name = "confa-bot"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "503104d3-0d5b-441d-9c77-f75c4f440eed"
 migrations_dir = "migrations"
