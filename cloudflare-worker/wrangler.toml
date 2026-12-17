@@ -1,4 +1,4 @@
-name = "confa-telegram-bot"
+name = "yagami-confa"
 main = "src/index.ts"
 compatibility_date = "2026-12-17"
 
