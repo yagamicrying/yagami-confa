@@ -183,7 +183,7 @@ async function handleText(env: Env, msg: TgMessage) {
   const text = (msg.text || "").trim();
   if (!userId) return;
 
-  const command = text.split(/\\s/, 1)[0].split("@")[0].toLowerCase();
+  const command = text.split(/\s/, 1)[0].split("@")[0].toLowerCase();
   const isGroup = msg.chat.type === "group" || msg.chat.type === "supergroup";
 
   if (isGroup && (command === "/connect" || command === "/disconnect")) {
