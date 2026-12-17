@@ -138,6 +138,12 @@ async function handleText(env: Env, msg: TgMessage) {
       await send(env, chatId, "Комментарий к расходу (или отправь —):");
       return;
     }
+    if (state.state === "expense_category") {
+      data.category = text;
+      await setState(env.DB, userId, "expense_amount", data);
+      await send(env, chatId, "Сумма расхода в рублях:");
+      return;
+    }
     if (state.state === "expense_note") {
       await env.DB.prepare("INSERT INTO expenses (id, user_id, category, amount, note, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))")
         .bind(crypto.randomUUID(), userId, data.category, data.amount, text === "—" ? "" : text).run();
@@ -177,9 +183,6 @@ async function handleText(env: Env, msg: TgMessage) {
     const revenue = stats?.revenue || 0;
     const cost = expenses?.total || 0;
     await send(env, chatId, `Статистика за всё время\nЗакрыто заказов: ${stats?.closed_count || 0}\nАктивных: ${stats?.active_count || 0}\nВыручка: ${revenue} ₽\nРасходы: ${cost} ₽\nРазница: ${revenue - cost} ₽`, menu);
-  } else if (state?.state === "expense_category") {
-    await setState(env.DB, userId, "expense_amount", { category: text });
-    await send(env, chatId, "Сумма расхода в рублях:");
   } else {
     await send(env, chatId, "Выбери действие в меню.", menu);
   }

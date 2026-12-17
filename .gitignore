@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Wrangler local state
+.wrangler/
+
+# Logs
+*.log
+npm-debug.log*

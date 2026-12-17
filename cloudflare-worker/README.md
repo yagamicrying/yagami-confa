@@ -1,80 +1,72 @@
-# CONFA Telegram Bot — Cloudflare Worker
+# Cloudflare Worker
 
-Бот работает через Telegram webhook на Cloudflare Workers. Данные хранятся в Cloudflare D1. Отдельный VPS и Firebase не нужны.
+Эта папка содержит серверную часть CONFA: Telegram webhook, бизнес-логику и доступ к Cloudflare D1.
 
-## 1. Установить Wrangler
+## Локальная разработка
 
-```bash
-npm install -g wrangler
-wrangler login
-```
-
-## 2. Создать D1
-
-Из корня репозитория:
+Требования: Node.js 20+ и npm.
 
 ```bash
-cd cloudflare-worker
-wrangler d1 create confa-bot
+npm install
+npx wrangler login
+npm run dev
 ```
 
-Скопируй выданный `database_id` в `wrangler.toml` вместо `REPLACE_WITH_D1_DATABASE_ID`.
+Для локального запуска создай файл `.dev.vars` в этой папке:
 
-Создай таблицы:
+```dotenv
+BOT_TOKEN=токен_из_BotFather
+WEBHOOK_SECRET=случайная_строка_32-64_символа
+```
+
+Не коммить `.dev.vars` и никогда не публикуй секреты.
+
+## Деплой
+
+Проект публикуется через Cloudflare Workers Builds из GitHub:
+
+- Root directory: `cloudflare-worker`
+- Deploy command: `npm run deploy`
+- Build command: оставить пустым
+
+Worker и D1 binding описаны в `wrangler.toml`. Секреты `BOT_TOKEN` и `WEBHOOK_SECRET` задаются в Cloudflare Dashboard → Worker → Settings → Variables and Secrets.
+
+## D1
+
+База `confa-bot` уже создана, схема хранится в `schema.sql`.
+
+Для новой среды:
 
 ```bash
-wrangler d1 execute confa-bot --remote --file= schema.sql
+npm run db:init
 ```
 
-Если Wrangler сообщает об ошибке из-за пробела после `--file=`, используй:
+Команда применяет схему к удалённой D1. Не запускай её без необходимости на уже настроенной базе; SQL использует `IF NOT EXISTS`, но перед любыми изменениями схемы делай резервную копию.
 
-```bash
-wrangler d1 execute confa-bot --remote --file=schema.sql
+## Telegram webhook
+
+После деплоя Telegram должен отправлять обновления на:
+
+```text
+https://yagami-confa.yagamicrying.workers.dev/telegram
 ```
 
-## 3. Добавить секреты
+Webhook устанавливается один раз через Telegram Bot API методом `setWebhook`. В запросе передаётся тот же `WEBHOOK_SECRET`, который сохранён в Cloudflare. Проверка состояния — метод `getWebhookInfo`.
 
-```bash
-wrangler secret put BOT_TOKEN
-wrangler secret put WEBHOOK_SECRET
+Проверка Worker:
+
+```text
+https://yagami-confa.yagamicrying.workers.dev/health
 ```
 
-Для `WEBHOOK_SECRET` используй случайную строку из латинских букв и цифр длиной 32–64 символа. Не публикуй её.
+Ожидаемый ответ: `ok`.
 
-## 4. Опубликовать Worker
+## Текущие функции
 
-```bash
-wrangler deploy
-```
+- создание заказов;
+- списки активных и закрытых заказов;
+- закрытие заказа;
+- учёт расходов;
+- статистика по заказам и расходам.
 
-Сохрани URL Worker из вывода команды. Он будет выглядеть примерно так:
-`https://confa-telegram-bot.<account>.workers.dev`
-
-## 5. Установить Telegram webhook
-
-Подставь URL Worker, токен бота и тот же WEBHOOK_SECRET:
-
-```bash
-curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
-  -d "url=https://<worker-url>/telegram" \
-  -d "secret_token=<WEBHOOK_SECRET>"
-```
-
-Проверить состояние webhook:
-
-```bash
-curl "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
-```
-
-Проверить Worker: открой `https://<worker-url>/health`, ответ должен быть `ok`.
-
-## Возможности первой версии
-
-- Создание заказа: клиент, телефон, категория, описание, адрес, сумма.
-- Список активных и закрытых заказов.
-- Закрытие заказа кнопкой.
-- Добавление расходов.
-- Статистика по заказам и расходам.
-- Данные пользователей разделены по Telegram ID.
-
-Секреты не добавляй в Git. Старую реализацию в папке `bot/` пока оставили как архив; Cloudflare-версия находится в `cloudflare-worker/`.
+Данные пользователей изолированы по Telegram user ID.
