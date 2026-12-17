@@ -1,0 +1,13 @@
+{
+  "name": "confa-telegram-bot",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create confa-bot",
+    "db:init": "wrangler d1 execute confa-bot --remote --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
